@@ -5,6 +5,7 @@
 
 -- Added by me:
 vim.opt.spell = true
+vim.opt.spelllang = 'de_de,en_us'
 
 -- Make line numbers default
 vim.opt.number = true
