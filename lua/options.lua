@@ -7,6 +7,45 @@
 vim.opt.spell = true
 vim.opt.spelllang = 'de_de,en_us'
 
+-- Spell errors are highlighted with `undercurl` by most colorschemes (incl.
+-- the default lunaperche). Neovim detects VTE terminals (GNOME Terminal,
+-- Ptyxis) via $VTE_VERSION and switches to curly-underline mode with no
+-- fallback -- but VTE renders those curls unreliably, so misspelled words
+-- end up with no visible mark at all. Use a plain underline plus a subtle
+-- red background tint instead: the tint renders in every terminal (VTE
+-- ignores the underline *color* escape, so `sp` alone is not enough).
+vim.api.nvim_create_autocmd('ColorScheme', {
+  group = vim.api.nvim_create_augroup('UserSpellHighlight', { clear = true }),
+  callback = function()
+    local err = vim.api.nvim_get_hl(0, { name = 'Error', link = false }).fg or 0xff0000
+    local normal = vim.api.nvim_get_hl(0, { name = 'Normal', link = false })
+    local bg = normal.bg or (vim.o.background == 'dark' and 0x000000 or 0xffffff)
+
+    -- Mix a soft red into the theme background (subtle, theme-aware tint).
+    local function mix(c1, c2, amount)
+      local function channel(a, b)
+        return math.floor(a * amount + b * (1 - amount) + 0.5)
+      end
+      local function rgb(c)
+        return math.floor(c / 65536) % 256, math.floor(c / 256) % 256, c % 256
+      end
+      local r1, g1, b1 = rgb(c1)
+      local r2, g2, b2 = rgb(c2)
+      return string.format('#%02x%02x%02x', channel(r1, r2), channel(g1, g2), channel(b1, b2))
+    end
+
+    local tint = mix(err, bg, 0.15)
+    for _, group in ipairs { 'SpellBad', 'SpellCap', 'SpellLocal', 'SpellRare' } do
+      vim.api.nvim_set_hl(0, group, {
+        underline = true,
+        sp = string.format('#%06x', err),
+        bg = tint,
+        cterm = { underline = true },
+      })
+    end
+  end,
+})
+
 -- Make line numbers default
 vim.opt.number = true
 vim.opt.relativenumber = true
