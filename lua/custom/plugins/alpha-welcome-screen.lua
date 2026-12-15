@@ -9,7 +9,7 @@ return {
       dashboard.button('f', '󰈞  > Find file', ':Telescope find_files<CR>'),
       dashboard.button('r', '  > Recent', ':Telescope oldfiles<CR>'),
       dashboard.button('s', '  > Settings', ':e $MYVIMRC | :cd %:p:h<cr>'),
-      dashboard.button("o", "  > Toggle OpenCode", ":lua require('snacks.terminal').toggle('opencode --port', { win = { position = 'right', enter = false } })<CR>"),
+      dashboard.button('h', '  > Toggle Hermes', ":lua require('agentic').toggle()<CR>"),
       dashboard.button('q', '󰅚  > Quit NVIM', ':qa<CR>'),
     }
 

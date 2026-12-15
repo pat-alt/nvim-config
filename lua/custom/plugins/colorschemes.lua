@@ -1,5 +1,5 @@
 -- Extra colorschemes, pickable via `<leader>vc` (`:Telescope colorscheme`).
--- Your active theme is still set in `lua/kickstart/plugins/tokyonight.lua`.
+-- The startup theme is selected in `init.lua`, after plugins load.
 return {
   -- `lazy = false` so their `colors/` dirs register at startup and show up in
   -- `:Telescope colorscheme`. No setup code runs until a theme is selected.

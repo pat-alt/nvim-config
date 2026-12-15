@@ -91,8 +91,7 @@ vim.opt.inccommand = 'split'
 -- Enable 24-bit (truecolor) highlights so hex colors below work.
 vim.opt.termguicolors = true
 
--- Default colorscheme. Switch interactively via `<leader>vc` (`:Telescope colorscheme`).
-vim.cmd.colorscheme 'lunaperche'
+
 
 -- Show which line your cursor is on
 vim.opt.cursorline = true

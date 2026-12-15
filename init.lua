@@ -113,5 +113,12 @@ require 'lazy-bootstrap'
 -- [[ Configure and install plugins ]]
 require 'lazy-plugins'
 
+-- Set the default after lazy.nvim has loaded the colorscheme plugins.
+local ok, err = pcall(vim.cmd.colorscheme, 'terafox')
+if not ok then
+  vim.cmd.colorscheme 'lunaperche'
+  vim.notify(tostring(err), vim.log.levels.WARN)
+end
+
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et

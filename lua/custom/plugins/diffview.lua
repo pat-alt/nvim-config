@@ -85,20 +85,20 @@ return {
           vim.opt_local.wrap = true
           vim.opt_local.linebreak = true
           vim.opt_local.list = false
-          vim.keymap.set('n', '<leader>gR', function()
-            if not vim.bo.modifiable then
-              return
-            end
-            local cs = vim.bo.commentstring
-            local comment = cs == '' and '# REVIEW: ' or cs:format(' REVIEW: ')
-            vim.fn.append('.', comment)
-            vim.cmd('normal! jA')
-          end, { buffer = true, desc = '[R]eview comment' })
+
         end,
-        diff_buf_win_enter = function(_, winid)
+        diff_buf_win_enter = function(bufnr, winid)
           local ok, hl = pcall(require, 'todo-comments.highlight')
           if ok then
             pcall(hl.attach, winid, true)
+          end
+          if vim.bo[bufnr].buftype == '' then
+            local notes = require('custom.review_notes')
+            notes.load(bufnr)
+            vim.keymap.set('n', '<leader>gN', notes.show, { buffer = bufnr, desc = 'Show review note' })
+            vim.keymap.set('n', '<leader>gR', notes.add, { buffer = bufnr, desc = 'Add my review note' })
+            vim.keymap.set('n', ']R', function() notes.jump(1) end, { buffer = bufnr, desc = 'Next review note' })
+            vim.keymap.set('n', '[R', function() notes.jump(-1) end, { buffer = bufnr, desc = 'Previous review note' })
           end
         end,
       },

@@ -76,8 +76,20 @@ return {
         map('n', '<leader>hb', gitsigns.blame_line, { desc = 'git [b]lame line' })
         map('n', '<leader>hd', gitsigns.diffthis, { desc = 'git [d]iff against index' })
         map('n', '<leader>hD', function()
-          gitsigns.diffthis '@'
-        end, { desc = 'git [D]iff against last commit' })
+          vim.cmd 'tab split'
+          local tab = vim.api.nvim_get_current_tabpage()
+          gitsigns.diffthis('HEAD', { vertical = true, split = 'leftabove' }, function(err)
+            if err or not vim.api.nvim_tabpage_is_valid(tab) then
+              return
+            end
+            for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+              local buf = vim.bo[vim.api.nvim_win_get_buf(win)]
+              if vim.wo[win].diff and buf.syntax == '' then
+                buf.syntax = buf.filetype
+              end
+            end
+          end)
+        end, { desc = 'git [D]iff current file against HEAD in a new tab' })
         -- Toggles
         map('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = '[T]oggle git show [b]lame line' })
         map('n', '<leader>tD', gitsigns.preview_hunk_inline, { desc = '[T]oggle git show [D]eleted' })
